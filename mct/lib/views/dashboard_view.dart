@@ -1,3 +1,4 @@
+import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../providers/tracker_provider.dart';
@@ -12,58 +13,105 @@ class DashboardView extends StatelessWidget {
   Widget build(BuildContext context) {
     final provider = Provider.of<TrackerProvider>(context);
 
+    // Use a stack to add a subtle ambient background gradient
     return Scaffold(
-      backgroundColor: Theme.of(context).colorScheme.surface,
-      body: SafeArea(
-        child: LayoutBuilder(
-          builder: (context, constraints) {
-            final isWide = constraints.maxWidth > 600;
-            return SingleChildScrollView(
-              padding: const EdgeInsets.all(24.0),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  _buildHeader(context),
-                  const SizedBox(height: 40),
-                  if (isWide)
-                    Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Expanded(
-                          child: Column(
-                            children: [
-                              _buildCycleVisualizer(context, provider),
-                              const SizedBox(height: 40),
-                              _buildLogPeriodButton(context),
-                            ],
-                          ),
-                        ),
-                        const SizedBox(width: 40),
-                        Expanded(
-                          child: Column(
-                            children: [
-                              _buildInfoCards(context, provider),
-                              const SizedBox(height: 24),
-                              _buildStatsSection(context, provider),
-                            ],
-                          ),
-                        ),
-                      ],
-                    )
-                  else ...[
-                    Center(child: _buildCycleVisualizer(context, provider)),
-                    const SizedBox(height: 40),
-                    _buildLogPeriodButton(context),
-                    const SizedBox(height: 24),
-                    _buildInfoCards(context, provider),
-                    const SizedBox(height: 24),
-                    _buildStatsSection(context, provider),
+      body: Stack(
+        children: [
+          // Ambient Background Gradients
+          Positioned(
+            top: -100,
+            right: -100,
+            child: Container(
+              width: 400,
+              height: 400,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                gradient: RadialGradient(
+                  colors: [
+                    const Color(0xFFE8A0BF).withValues(alpha: 0.2),
+                    Colors.transparent,
                   ],
-                ],
+                ),
               ),
-            );
-          },
-        ),
+            ),
+          ),
+          Positioned(
+            bottom: -50,
+            left: -50,
+            child: Container(
+              width: 300,
+              height: 300,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                gradient: RadialGradient(
+                  colors: [
+                    const Color(0xFFBA94D1).withValues(alpha: 0.15),
+                    Colors.transparent,
+                  ],
+                ),
+              ),
+            ),
+          ),
+
+          SafeArea(
+            child: LayoutBuilder(
+              builder: (context, constraints) {
+                final isWide = constraints.maxWidth > 600;
+                return SingleChildScrollView(
+                  physics: const BouncingScrollPhysics(),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 24.0,
+                    vertical: 16.0,
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      _buildHeader(context),
+                      const SizedBox(height: 32),
+                      if (isWide)
+                        Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Expanded(
+                              flex: 4,
+                              child: Column(
+                                children: [
+                                  _buildCycleVisualizer(context, provider),
+                                  const SizedBox(height: 40),
+                                  _buildLogPeriodButton(context),
+                                ],
+                              ),
+                            ),
+                            const SizedBox(width: 40),
+                            Expanded(
+                              flex: 3,
+                              child: Column(
+                                children: [
+                                  _buildInfoCards(context, provider),
+                                  const SizedBox(height: 24),
+                                  _buildStatsSection(context, provider),
+                                ],
+                              ),
+                            ),
+                          ],
+                        )
+                      else ...[
+                        Center(child: _buildCycleVisualizer(context, provider)),
+                        const SizedBox(height: 40),
+                        _buildLogPeriodButton(context),
+                        const SizedBox(height: 32),
+                        _buildInfoCards(context, provider),
+                        const SizedBox(height: 24),
+                        _buildStatsSection(context, provider),
+                      ],
+                      const SizedBox(height: 80), // Bottom padding
+                    ],
+                  ),
+                );
+              },
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -71,7 +119,8 @@ class DashboardView extends StatelessWidget {
   Widget _buildHeader(BuildContext context) {
     return TweenAnimationBuilder<double>(
       tween: Tween(begin: 0.0, end: 1.0),
-      duration: const Duration(milliseconds: 600),
+      duration: const Duration(milliseconds: 800),
+      curve: Curves.easeOutQuart,
       builder: (context, value, child) {
         return Opacity(
           opacity: value,
@@ -84,19 +133,43 @@ class DashboardView extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
-            'Hello!',
-            style: Theme.of(
-              context,
-            ).textTheme.headlineSmall?.copyWith(color: Colors.grey[600]),
-          ),
-          const SizedBox(height: 8),
-          Text(
-            'Your Cycle Today',
-            style: Theme.of(context).textTheme.headlineMedium?.copyWith(
-              fontWeight: FontWeight.bold,
-              color: const Color(0xFF424242),
-            ),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'Welcome Back',
+                    style: Theme.of(context).textTheme.bodyLarge?.copyWith(
+                      color: Colors.grey[600],
+                      letterSpacing: 0.5,
+                    ),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    'Your Cycle',
+                    style: Theme.of(context).textTheme.headlineMedium?.copyWith(
+                      fontWeight: FontWeight.w800,
+                      color: const Color(0xFF2D2D2D),
+                      letterSpacing: -0.5,
+                    ),
+                  ),
+                ],
+              ),
+              Container(
+                padding: const EdgeInsets.all(2),
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  border: Border.all(color: const Color(0xFFE8A0BF), width: 2),
+                ),
+                child: CircleAvatar(
+                  backgroundColor: Colors.grey[200],
+                  radius: 20,
+                  child: const Icon(Icons.person, color: Colors.grey),
+                ),
+              ),
+            ],
           ),
         ],
       ),
@@ -108,34 +181,32 @@ class DashboardView extends StatelessWidget {
     final isOnPeriod = provider.isOnPeriod;
     final currentDay = provider.currentPeriodDay;
 
-    // Animate the progress value
     final targetProgress = isOnPeriod
         ? currentDay / provider.averagePeriodLength
         : 1 - (daysUntil / provider.averageCycleLength).clamp(0.0, 1.0);
 
     return TweenAnimationBuilder<double>(
       tween: Tween(begin: 0.0, end: 1.0),
-      duration: const Duration(milliseconds: 800),
+      duration: const Duration(milliseconds: 1000),
       curve: Curves.easeOutBack,
       builder: (context, scale, child) {
         return Transform.scale(
           scale: scale,
           child: Container(
-            width: 280,
-            height: 280,
+            width: 300,
+            height: 300,
             decoration: BoxDecoration(
               shape: BoxShape.circle,
               color: Colors.white,
               boxShadow: [
                 BoxShadow(
-                  color: Theme.of(
-                    context,
-                  ).colorScheme.primary.withValues(alpha: 0.15),
-                  blurRadius: 30,
+                  color: const Color(0xFFE8A0BF).withValues(alpha: 0.25),
+                  blurRadius: 40,
                   spreadRadius: 10,
+                  offset: const Offset(0, 10),
                 ),
                 BoxShadow(
-                  color: Colors.white.withValues(alpha: 0.8),
+                  color: Colors.white.withValues(alpha: 0.9),
                   blurRadius: 20,
                   spreadRadius: -5,
                   offset: const Offset(-5, -5),
@@ -145,24 +216,61 @@ class DashboardView extends StatelessWidget {
             child: Stack(
               alignment: Alignment.center,
               children: [
+                // Inner decorative circle
+                Container(
+                  width: 240,
+                  height: 240,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    gradient: LinearGradient(
+                      begin: Alignment.topLeft,
+                      end: Alignment.bottomRight,
+                      colors: [Colors.grey[50]!, Colors.white],
+                    ),
+                    boxShadow: [
+                      BoxShadow(
+                        color: Colors.grey.withValues(alpha: 0.05),
+                        blurRadius: 10,
+                        spreadRadius: 2,
+                        offset: const Offset(0, 2), // Inner shadow effect
+                      ),
+                    ],
+                  ),
+                ),
+
                 SizedBox(
                   width: 240,
                   height: 240,
                   child: TweenAnimationBuilder<double>(
                     tween: Tween(begin: 0.0, end: targetProgress),
-                    duration: const Duration(milliseconds: 1000),
-                    curve: Curves.easeInOut,
+                    duration: const Duration(milliseconds: 1500),
+                    curve: Curves.easeInOutCubic,
                     builder: (context, value, _) {
-                      return CircularProgressIndicator(
-                        value: value.clamp(0.0, 1.0), // Ensure valid range
-                        strokeWidth: 12,
-                        backgroundColor: Colors.grey[100],
-                        valueColor: AlwaysStoppedAnimation<Color>(
-                          isOnPeriod
-                              ? const Color(0xFFE8A0BF)
-                              : const Color(0xFFBA94D1),
+                      return ShaderMask(
+                        shaderCallback: (rect) {
+                          return LinearGradient(
+                            begin: Alignment.topCenter,
+                            end: Alignment.bottomCenter,
+                            colors: isOnPeriod
+                                ? [
+                                    const Color(0xFFE8A0BF),
+                                    const Color(0xFFD67B9F),
+                                  ]
+                                : [
+                                    const Color(0xFFBA94D1),
+                                    const Color(0xFF9A7AB1),
+                                  ],
+                          ).createShader(rect);
+                        },
+                        child: CircularProgressIndicator(
+                          value: value.clamp(0.0, 1.0),
+                          strokeWidth: 16,
+                          backgroundColor: Colors.grey[100],
+                          valueColor: const AlwaysStoppedAnimation<Color>(
+                            Colors.white,
+                          ), // Color handled by ShaderMask
+                          strokeCap: StrokeCap.round,
                         ),
-                        strokeCap: StrokeCap.round,
                       );
                     },
                   ),
@@ -172,37 +280,57 @@ class DashboardView extends StatelessWidget {
                   children: [
                     Text(
                       isOnPeriod
-                          ? 'Period'
-                          : (daysUntil <= 0 ? 'Late' : 'Days'),
-                      style: Theme.of(
-                        context,
-                      ).textTheme.titleLarge?.copyWith(color: Colors.grey[600]),
+                          ? 'PERIOD'
+                          : (daysUntil <= 0 ? 'LATE' : 'DAYS'),
+                      style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                        color: Colors.grey[500],
+                        letterSpacing: 2,
+                        fontWeight: FontWeight.w600,
+                      ),
                     ),
-                    const SizedBox(height: 4),
+                    const SizedBox(height: 8),
                     AnimatedSwitcher(
-                      duration: const Duration(milliseconds: 300),
+                      duration: const Duration(milliseconds: 400),
                       transitionBuilder:
                           (Widget child, Animation<double> animation) {
                             return ScaleTransition(
                               scale: animation,
-                              child: child,
+                              child: FadeTransition(
+                                opacity: animation,
+                                child: child,
+                              ),
                             );
                           },
                       child: Text(
-                        isOnPeriod ? 'Day $currentDay' : '${daysUntil.abs()}',
-                        key: ValueKey('${isOnPeriod}_${currentDay}_$daysUntil'),
+                        isOnPeriod ? '$currentDay' : '${daysUntil.abs()}',
+                        key: ValueKey(
+                          '${isOnPeriod}_${currentDay}_${daysUntil}',
+                        ),
                         style: Theme.of(context).textTheme.displayLarge
                             ?.copyWith(
-                              fontWeight: FontWeight.bold,
-                              color: const Color(0xFF424242),
+                              fontSize: 72,
+                              fontWeight: FontWeight.w900,
+                              color: const Color(0xFF2D2D2D),
+                              letterSpacing: -2,
+                              height: 1.0,
                             ),
                       ),
                     ),
+                    const SizedBox(height: 8),
                     if (!isOnPeriod)
                       Text(
                         daysUntil <= 0 ? 'days late' : 'until period',
                         style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                          color: Colors.grey[600],
+                          color: Colors.grey[500],
+                          fontWeight: FontWeight.w500,
+                        ),
+                      )
+                    else
+                      Text(
+                        'Current Day',
+                        style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                          color: Colors.grey[500],
+                          fontWeight: FontWeight.w500,
                         ),
                       ),
                   ],
@@ -217,33 +345,62 @@ class DashboardView extends StatelessWidget {
 
   Widget _buildLogPeriodButton(BuildContext context) {
     return Center(
-      child: AnimatedContainer(
+      child: TweenAnimationBuilder<double>(
+        tween: Tween(begin: 1.0, end: 1.0),
         duration: const Duration(milliseconds: 200),
-        child: ElevatedButton.icon(
-          onPressed:
-              onLogPeriodPressed ?? () => _showSmartPeriodDialog(context),
-          icon: const Icon(Icons.add),
-          label: const Text('Log Period'),
-          style: ElevatedButton.styleFrom(
-            backgroundColor: const Color(0xFFE8A0BF),
-            foregroundColor: Colors.white,
-            padding: const EdgeInsets.symmetric(horizontal: 40, vertical: 20),
-            elevation: 4,
-            shadowColor: const Color(0xFFE8A0BF).withValues(alpha: 0.4),
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(30),
+        builder: (context, scale, child) {
+          return Transform.scale(scale: scale, child: child);
+        },
+        child: Container(
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(35),
+            gradient: const LinearGradient(
+              colors: [Color(0xFFE8A0BF), Color(0xFFD67B9F)],
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+            ),
+            boxShadow: [
+              BoxShadow(
+                color: const Color(0xFFE8A0BF).withValues(alpha: 0.4),
+                blurRadius: 20,
+                offset: const Offset(0, 8),
+              ),
+            ],
+          ),
+          child: Material(
+            color: Colors.transparent,
+            child: InkWell(
+              onTap: onLogPeriodPressed,
+              borderRadius: BorderRadius.circular(35),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 48,
+                  vertical: 20,
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const Icon(
+                      Icons.add_circle_outline,
+                      color: Colors.white,
+                      size: 24,
+                    ),
+                    const SizedBox(width: 12),
+                    Text(
+                      'Log Period',
+                      style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                        color: Colors.white,
+                        fontWeight: FontWeight.bold,
+                        letterSpacing: 0.5,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
             ),
           ),
         ),
       ),
-    );
-  }
-
-  void _showSmartPeriodDialog(BuildContext context) {
-    // Original logic or placeholder if navigation handles it usually.
-    // Since navigation callback is preferred, keeping this simple.
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text("Use the Calendar to log periods.")),
     );
   }
 
@@ -257,22 +414,22 @@ class DashboardView extends StatelessWidget {
 
     return Column(
       children: [
-        _buildSmallCard(
+        _buildGlassCard(
           context,
           'Next Period',
           DateFormat('MMM d').format(nextPeriod),
-          Icons.calendar_today,
+          Icons.calendar_today_rounded,
           const Color(0xFFE8A0BF),
           0,
         ),
-        const SizedBox(height: 16),
-        _buildSmallCard(
+        const SizedBox(height: 20),
+        _buildGlassCard(
           context,
           'Next Ovulation',
           nextOvulation != null
               ? DateFormat('MMM d').format(nextOvulation)
-              : 'Log more data',
-          Icons.wb_sunny_outlined,
+              : 'N/A',
+          Icons.wb_sunny_rounded,
           const Color(0xFFBA94D1),
           1,
         ),
@@ -294,53 +451,71 @@ class DashboardView extends StatelessWidget {
           ),
         );
       },
-      child: Container(
-        padding: const EdgeInsets.all(24),
-        decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(24),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withValues(alpha: 0.03),
-              blurRadius: 15,
-              offset: const Offset(0, 8),
-            ),
-          ],
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              'Your Averages',
-              style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                fontWeight: FontWeight.bold,
-                color: const Color(0xFF424242),
-              ),
-            ),
-            const SizedBox(height: 20),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceAround,
-              children: [
-                _buildStatItem(
-                  context,
-                  '${provider.averageCycleLength}',
-                  'Cycle Length',
-                ),
-                Container(width: 1, height: 40, color: Colors.grey[200]),
-                _buildStatItem(
-                  context,
-                  '${provider.averagePeriodLength}',
-                  'Period Length',
-                ),
-                Container(width: 1, height: 40, color: Colors.grey[200]),
-                _buildStatItem(
-                  context,
-                  '${provider.history.length}',
-                  'Periods Logged',
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(28),
+        child: BackdropFilter(
+          filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
+          child: Container(
+            padding: const EdgeInsets.all(28),
+            decoration: BoxDecoration(
+              color: Colors.white.withValues(alpha: 0.7),
+              borderRadius: BorderRadius.circular(28),
+              border: Border.all(color: Colors.white.withValues(alpha: 0.6)),
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.black.withValues(alpha: 0.05),
+                  blurRadius: 20,
+                  offset: const Offset(0, 10),
                 ),
               ],
             ),
-          ],
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    Icon(
+                      Icons.analytics_rounded,
+                      color: Colors.grey[400],
+                      size: 20,
+                    ),
+                    const SizedBox(width: 8),
+                    Text(
+                      'CYCLE INSIGHTS',
+                      style: Theme.of(context).textTheme.labelMedium?.copyWith(
+                        fontWeight: FontWeight.w700,
+                        color: Colors.grey[500],
+                        letterSpacing: 1.5,
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 24),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    _buildStatItem(
+                      context,
+                      '${provider.averageCycleLength}',
+                      'Cycle Days',
+                    ),
+                    Container(width: 1, height: 40, color: Colors.grey[300]),
+                    _buildStatItem(
+                      context,
+                      '${provider.averagePeriodLength}',
+                      'Period Days',
+                    ),
+                    Container(width: 1, height: 40, color: Colors.grey[300]),
+                    _buildStatItem(
+                      context,
+                      '${provider.history.length}',
+                      'Logged',
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
         ),
       ),
     );
@@ -351,24 +526,25 @@ class DashboardView extends StatelessWidget {
       children: [
         Text(
           value,
-          style: Theme.of(context).textTheme.headlineMedium?.copyWith(
-            fontWeight: FontWeight.bold,
-            color: const Color(0xFFE8A0BF),
+          style: Theme.of(context).textTheme.headlineSmall?.copyWith(
+            fontWeight: FontWeight.w800,
+            color: const Color(0xFF424242),
           ),
         ),
-        const SizedBox(height: 4),
+        const SizedBox(height: 6),
         Text(
           label,
           style: Theme.of(context).textTheme.bodySmall?.copyWith(
-            color: Colors.grey[600],
-            fontWeight: FontWeight.w500,
+            color: Colors.grey[500],
+            fontWeight: FontWeight.w600,
+            fontSize: 11,
           ),
         ),
       ],
     );
   }
 
-  Widget _buildSmallCard(
+  Widget _buildGlassCard(
     BuildContext context,
     String title,
     String value,
@@ -379,59 +555,64 @@ class DashboardView extends StatelessWidget {
     return TweenAnimationBuilder<double>(
       tween: Tween(begin: 0.0, end: 1.0),
       duration: Duration(milliseconds: 600 + (index * 200)),
-      curve: Curves.easeOutQuad,
+      curve: Curves.easeOutQuart,
       builder: (context, value, child) {
         return Opacity(
           opacity: value,
           child: Transform.translate(
-            offset: Offset(20 * (1 - value), 0),
+            offset: Offset(0, 20 * (1 - value)), // Slide up instead of right
             child: child,
           ),
         );
       },
       child: Container(
-        padding: const EdgeInsets.all(20),
+        padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 20),
         decoration: BoxDecoration(
           color: Colors.white,
-          borderRadius: BorderRadius.circular(20),
+          borderRadius: BorderRadius.circular(24),
           boxShadow: [
             BoxShadow(
-              color: Colors.black.withValues(alpha: 0.03),
-              blurRadius: 10,
-              offset: const Offset(0, 4),
+              color: color.withValues(alpha: 0.1),
+              blurRadius: 20,
+              offset: const Offset(0, 8),
             ),
           ],
         ),
         child: Row(
           children: [
             Container(
-              padding: const EdgeInsets.all(12),
+              padding: const EdgeInsets.all(14),
               decoration: BoxDecoration(
                 color: color.withValues(alpha: 0.1),
-                borderRadius: BorderRadius.circular(16),
+                borderRadius: BorderRadius.circular(18),
               ),
-              child: Icon(icon, color: color, size: 28),
+              child: Icon(icon, color: color, size: 26),
             ),
-            const SizedBox(width: 20),
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  title,
-                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                    color: Colors.grey[600],
-                    fontWeight: FontWeight.w500,
+            const SizedBox(width: 24),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    title,
+                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                      color: Colors.grey[500],
+                      fontWeight: FontWeight.w600,
+                      letterSpacing: 0.5,
+                    ),
                   ),
-                ),
-                Text(
-                  value,
-                  style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                    fontWeight: FontWeight.bold,
-                    color: const Color(0xFF424242),
+                  const SizedBox(height: 4),
+                  Text(
+                    value,
+                    style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                      fontWeight: FontWeight.w800,
+                      color: const Color(0xFF2D2D2D),
+                    ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
+            Icon(Icons.chevron_right_rounded, color: Colors.grey[300]),
           ],
         ),
       ),

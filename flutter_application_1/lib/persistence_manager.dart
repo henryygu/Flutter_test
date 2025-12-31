@@ -61,13 +61,14 @@ class PersistenceManager {
   }
 
   Future<Map<String, dynamic>> loadData() async {
-    if (kIsWeb)
+    if (kIsWeb) {
       return {
         'nodes': <OrgNode>[],
         'states': null,
         'colors': null,
         'apiKey': null,
       };
+    }
 
     try {
       final file = await _localFile;

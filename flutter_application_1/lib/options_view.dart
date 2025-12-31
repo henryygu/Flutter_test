@@ -517,7 +517,7 @@ class _OptionsViewState extends State<OptionsView> {
                   ),
                 ),
                 DropdownButtonFormField<PropertyType>(
-                  value: selectedType,
+                  initialValue: selectedType,
                   items: PropertyType.values
                       .map(
                         (t) => DropdownMenuItem(value: t, child: Text(t.name)),

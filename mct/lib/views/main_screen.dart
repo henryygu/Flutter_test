@@ -7,22 +7,35 @@ class MainScreen extends StatefulWidget {
   const MainScreen({super.key});
 
   @override
-  State<MainScreen> createState() => _MainScreenState();
+  State<MainScreen> createState() => MainScreenState();
 }
 
-class _MainScreenState extends State<MainScreen> {
+class MainScreenState extends State<MainScreen> {
   int _currentIndex = 0;
+  final GlobalKey<MCTCalendarViewState> _calendarKey =
+      GlobalKey<MCTCalendarViewState>();
 
-  final List<Widget> _views = [
-    const DashboardView(),
-    const MCTCalendarView(),
-    const SettingsView(),
-  ];
+  void navigateToCalendarWithEditMode() {
+    setState(() {
+      _currentIndex = 1;
+    });
+    // Use a slight delay to ensure the view is built
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _calendarKey.currentState?.startEditMode();
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: IndexedStack(index: _currentIndex, children: _views),
+      body: IndexedStack(
+        index: _currentIndex,
+        children: [
+          DashboardView(onLogPeriodPressed: navigateToCalendarWithEditMode),
+          MCTCalendarView(key: _calendarKey),
+          const SettingsView(),
+        ],
+      ),
       bottomNavigationBar: Container(
         decoration: BoxDecoration(
           color: Colors.white,

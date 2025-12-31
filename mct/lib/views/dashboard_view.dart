@@ -5,7 +5,9 @@ import '../models/mct_models.dart';
 import 'package:intl/intl.dart';
 
 class DashboardView extends StatelessWidget {
-  const DashboardView({super.key});
+  final VoidCallback? onLogPeriodPressed;
+
+  const DashboardView({super.key, this.onLogPeriodPressed});
 
   @override
   Widget build(BuildContext context) {
@@ -117,7 +119,7 @@ class DashboardView extends StatelessWidget {
   Widget _buildLogPeriodButton(BuildContext context) {
     return Center(
       child: ElevatedButton.icon(
-        onPressed: () => _showSmartPeriodDialog(context),
+        onPressed: onLogPeriodPressed ?? () => _showSmartPeriodDialog(context),
         icon: const Icon(Icons.add),
         label: const Text('Log Period'),
         style: ElevatedButton.styleFrom(
